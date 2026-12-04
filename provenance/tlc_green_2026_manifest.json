@@ -1,0 +1,71 @@
+{
+  "source_page": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+  "config_sha256": "782caade6155f3cded32662dec1882e7bc673922f0cb3db82bd9576c77233857",
+  "user_agent": "BTL-IT3190-ResearchBot/1.0 (https://github.com/ducnguyenhuu26/BTL-IT3190-20261-)",
+  "files": [
+    {
+      "month": "2026-01",
+      "filename": "green_tripdata_2026-01.parquet",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2026-01.parquet",
+      "bytes": 991656,
+      "sha256": "b0b188cd9ded91a9dfc931d9250aaca09fe388355d87802422707c6fc14762e0",
+      "recorded_at_utc": "2026-10-16T01:08:25.491316+00:00"
+    },
+    {
+      "month": "2026-02",
+      "filename": "green_tripdata_2026-02.parquet",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2026-02.parquet",
+      "bytes": 920753,
+      "sha256": "2f7e3f379b2a14d675aed7eb9318a663dfb290eb11dbc66efbee581b63c3c962",
+      "recorded_at_utc": "2026-10-16T01:08:36.613341+00:00"
+    },
+    {
+      "month": "2026-03",
+      "filename": "green_tripdata_2026-03.parquet",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2026-03.parquet",
+      "bytes": 1082530,
+      "sha256": "60c8bdfc0aa7826a2d6d2a6cca0f0e0dcb2d8aa7336212a45382794bb55b9cc0",
+      "recorded_at_utc": "2026-10-16T01:09:34.516888+00:00"
+    },
+    {
+      "month": "2026-04",
+      "filename": "green_tripdata_2026-04.parquet",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2026-04.parquet",
+      "bytes": 1075896,
+      "sha256": "e8dd2a0afde3fe8be942dd638fe1d946f8edbe5b377cf6c1d645e1206b3c7662",
+      "recorded_at_utc": "2026-10-16T01:10:11.370937+00:00"
+    },
+    {
+      "month": "2026-05",
+      "filename": "green_tripdata_2026-05.parquet",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2026-05.parquet",
+      "bytes": 1102947,
+      "sha256": "15ff57840a1103d49298ad244492730ca4236b4de0d2758a689ded08bc332752",
+      "recorded_at_utc": "2026-10-16T01:13:26.324865+00:00"
+    },
+    {
+      "month": "2026-06",
+      "filename": "green_tripdata_2026-06.parquet",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2026-06.parquet",
+      "bytes": 1075836,
+      "sha256": "08e214dcb285cb5cecb183635080e817ca24f0c6491eb7d387513fbe38258f97",
+      "recorded_at_utc": "2026-10-16T01:12:37.076945+00:00"
+    },
+    {
+      "month": "2026-07",
+      "filename": "green_tripdata_2026-07.parquet",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2026-07.parquet",
+      "bytes": 1018250,
+      "sha256": "1e01084ab77643cc94e53ad7c30163dd7e8ef0be7b5bbf62bd45c19b7580ee87",
+      "recorded_at_utc": "2026-10-16T01:12:41.486325+00:00"
+    },
+    {
+      "month": "2026-08",
+      "filename": "green_tripdata_2026-08.parquet",
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2026-08.parquet",
+      "bytes": 1007530,
+      "sha256": "73539b4c19d1fc7e00a3809b09f0c1704283cff50398a022d9a01282c310e538",
+      "recorded_at_utc": "2026-10-16T01:12:45.997878+00:00"
+    }
+  ]
+}

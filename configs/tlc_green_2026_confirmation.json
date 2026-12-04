@@ -1,0 +1,11 @@
+{
+  "dataset": "NYC TLC Green Taxi Trip Records, later temporal confirmation",
+  "first_month": "2026-01",
+  "last_month": "2026-08",
+  "source_page": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+  "source_template": "https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_{month}.parquet",
+  "valid_zone_min": 1,
+  "valid_zone_max": 263,
+  "zone_selection": "Freeze the twelve zones selected only from 2023 in the original quality audit",
+  "model_selection": "Freeze the 2023 LightGBM and H1-2024-selected Kalman parameters"
+}

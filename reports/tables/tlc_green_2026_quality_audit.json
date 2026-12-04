@@ -1,0 +1,25 @@
+{
+  "months": 8,
+  "days": 243,
+  "zones": [
+    74,
+    75,
+    41,
+    166,
+    95,
+    82,
+    43,
+    97,
+    42,
+    65,
+    244,
+    7
+  ],
+  "raw_rows": 337114,
+  "kept_rows": 335887,
+  "panel_rows": 2916,
+  "zero_zone_days": 1,
+  "manifest_sha256": "f3af555c0ae0de90a67d2d3caf72b5d59c0a328f3cd4cd3b3fddeb6795928429",
+  "panel_sha256": "5f2aa8fc4933dc1c918f6882b839714ffc152e0ec0c4adef921dbcdfaac7cd5c",
+  "original_panel_sha256": "e17e38f8f3431fbba118f86674178402d7b534412871a72018228ebae2bf8f1c"
+}

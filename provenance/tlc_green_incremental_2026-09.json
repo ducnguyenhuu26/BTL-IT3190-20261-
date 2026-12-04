@@ -1,0 +1,10 @@
+{
+  "month": "2026-09",
+  "source_page": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+  "source_url": "https://d37ci6vzurychx.cloudfront.net/trip-data/green_tripdata_2026-09.parquet",
+  "link_origin": "catalog_html",
+  "retrieved_at_utc": "2026-12-04T10:27:50.348802+00:00",
+  "catalog_html_sha256": "e20852037fbfe1e8da60ee12771a3eea05180ff384ede5039fb71df4b32e3f22",
+  "raw_bytes": 1161701,
+  "raw_sha256": "9c5d21070c030254c2915bf9bd22a1bb48b7accff4f6c82d048a6822135c1f94"
+}

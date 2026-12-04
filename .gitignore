@@ -3,6 +3,8 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.codex-build/
+deliverables/
 data/raw/*
 !data/raw/.gitkeep
 data/processed/*
@@ -20,3 +22,11 @@ results/*
 !.env.example
 *.pem
 *.key
+/reports/figures/*
+!/reports/figures/tlc_green_*.png
+/reports/tables/*
+!/reports/tables/tlc_green_*.csv
+!/reports/tables/tlc_green_*.json
+/provenance/ede2f98b9ae4/
+/provenance/wikimedia_*
+/configs/wikimedia_*

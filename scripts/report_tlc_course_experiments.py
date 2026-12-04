@@ -57,40 +57,83 @@ def monthly_stats(frame: pd.DataFrame, prediction: np.ndarray, model: str,
     return rows
 
 
-def plot_monthly(monthly: pd.DataFrame, scenario: str, models: list[str],
+def daily_rolling_stats(frame: pd.DataFrame, prediction: np.ndarray, model: str,
+                        scenario: str) -> pd.DataFrame:
+    work = frame[["date", "zone", "pickups"]].copy()
+    work["squared_log_error"] = (
+        np.log1p(work.pickups.to_numpy(float)) - np.maximum(0, prediction)) ** 2
+    work = work.sort_values(["zone", "date"])
+    work["zone_rolling_rmsle"] = work.groupby("zone", observed=True)["squared_log_error"].transform(
+        lambda errors: np.sqrt(errors.rolling(7, min_periods=7).mean()))
+    by_date = work.groupby("date").zone_rolling_rmsle.agg(["mean", "std", "count"]).reset_index()
+    by_date = by_date[by_date["count"] == 12].copy()
+    by_date["scenario"] = scenario
+    by_date["model"] = model
+    return by_date.rename(columns={"mean": "zone_mean_rmsle", "std": "zone_std_rmsle"})
+
+
+def plot_rolling(daily: pd.DataFrame, scenario: str, models: list[str],
                  title: str, filename: str) -> None:
-    palette = ["#155E75", "#D97706", "#7C3AED", "#059669", "#BE123C", "#475569", "#84CC16"]
-    fig, axes = plt.subplots(1, 2, figsize=(13.6, 4.8), sharey=True,
-                             gridspec_kw={"width_ratios": [12, 9]})
-    view = monthly[monthly.scenario == scenario]
-    for ax, (start, end, label) in zip(axes, [("2025-01", "2025-12", "2025"),
-                                                 ("2026-01", "2026-09", "2026")]):
+    palette = ["#c43c39", "#2878b5", "#e89728", "#258d65", "#7659a8", "#59636e"]
+    panels = [("2025-01", "2025-06", "2025 · Jan–Jun", "2025_h1"),
+              ("2025-07", "2025-12", "2025 · Jul–Dec", "2025_h2"),
+              ("2026-01", "2026-09", "2026 · Jan–Sep", "2026_jan_sep")]
+    short_labels = {
+        "Final: LightGBM + EWMA + lag7": "Final model",
+        "Final: EWMA + lag7": "Final model",
+        "Hist gradient boosting + EWMA + lag7": "HGB + EWMA + lag7",
+        "Random forest + EWMA + lag7": "RF + EWMA + lag7",
+        "Seasonal naive (lag 7)": "Seasonal naive",
+        "LightGBM + EWMA": "LightGBM + EWMA",
+    }
+    view = daily[daily.scenario == scenario]
+    for start, end, label, suffix in panels:
+        fig, ax = plt.subplots(figsize=(5.6, 4.1))
+        panel_start = pd.Timestamp(start + "-01")
+        panel_end = pd.Timestamp(end + "-01") + pd.offsets.MonthEnd(0)
+        upper = .45
         for i, name in enumerate(models):
-            part = view[(view.model == name) & (view.month >= start) &
-                        (view.month <= end)].sort_values("month")
+            part = view[(view.model == name) & (view.date >= panel_start) &
+                        (view.date <= panel_end)].sort_values("date")
             if part.empty:
-                raise ValueError(f"Missing monthly series: {scenario}/{name}/{label}")
-            x = np.arange(len(part))
+                raise ValueError(f"Missing rolling series: {scenario}/{name}/{label}")
+            x = (part.date - panel_start).dt.days.to_numpy()
             mean = part.zone_mean_rmsle.to_numpy(float)
             std = part.zone_std_rmsle.to_numpy(float)
+            upper = max(upper, float(np.max(mean + std)) * 1.03)
             color = palette[i]
-            ax.plot(x, mean, color=color, lw=2.15, marker="o", markersize=3.6,
-                    label=name, zorder=3)
+            ax.plot(x, mean, color=color, lw=1.8 if i == 0 else 1.15,
+                    label=short_labels.get(name, name), zorder=3 if i == 0 else 2)
             ax.fill_between(x, np.maximum(0, mean - std), mean + std,
-                            color=color, alpha=.075, linewidth=0)
-        ax.set_title(label, fontweight="bold", loc="left")
-        ax.set_xticks(np.arange(len(part)), [m[-2:] for m in part.month], fontsize=9)
-        ax.set_xlabel("Month")
-        ax.grid(axis="y", color="#CBD5E1", alpha=.45, linewidth=.7)
-        ax.spines[["top", "right"]].set_visible(False)
-    axes[0].set_ylabel("Mean zone RMSLE ± 1 zone SD")
-    fig.suptitle(title, x=.08, ha="left", fontweight="bold", fontsize=14)
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=min(4, len(models)),
-               frameon=False, bbox_to_anchor=(.5, -.035), fontsize=9)
-    fig.tight_layout(rect=(0, .08, 1, .94))
-    fig.savefig(FIGURES / filename, dpi=210, bbox_inches="tight", facecolor="white")
-    plt.close(fig)
+                            color=color, alpha=.05, linewidth=0)
+        ax.set_title(label, fontweight="bold", fontsize=10, pad=8)
+        months = pd.date_range(panel_start, panel_end, freq="MS")
+        ax.set_xticks((months - panel_start).days, months.strftime("%b"), fontsize=8)
+        ax.set_xlim(0, (panel_end - panel_start).days)
+        ax.set_xlabel("Date", fontsize=9)
+        ax.set_yscale("log")
+        ax.set_ylim(.07, upper)
+        ticks = [tick for tick in (.1, .2, .4, .8, 1.6) if tick < upper]
+        ax.set_yticks(ticks, [f"{tick:g}" for tick in ticks])
+        ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+        ax.tick_params(axis="both", labelsize=8, length=2.5, colors="#31363c")
+        ax.grid(axis="y", color="#d8dde3", linewidth=.55)
+        ax.grid(axis="x", color="#d8dde3", linewidth=.55, linestyle="--")
+        ax.set_axisbelow(True)
+        for spine in ax.spines.values():
+            spine.set_linewidth(.7)
+            spine.set_color("#555e68")
+        ax.set_ylabel("7-day zone RMSLE (log scale)", fontsize=9)
+        fig.suptitle(title, y=.975, fontweight="bold", fontsize=10)
+        handles, legend_labels = ax.get_legend_handles_labels()
+        fig.legend(handles, legend_labels, loc="lower center", ncol=2,
+                   frameon=False, bbox_to_anchor=(.5, .005), fontsize=7.4,
+                   handlelength=1.8, columnspacing=1.0)
+        fig.subplots_adjust(left=.14, right=.98, top=.81,
+                            bottom=.31 if len(models) > 4 else .26)
+        output = FIGURES / f"{Path(filename).stem}_{suffix}.png"
+        fig.savefig(output, dpi=220, facecolor="white")
+        plt.close(fig)
 
 
 def main() -> None:
@@ -114,6 +157,7 @@ def main() -> None:
     corrected = simple_corrected(future, base, "ewma", .02)
     final = .75 * corrected + .25 * naive
     monthly_rows: list[dict] = []
+    daily_rows: list[pd.DataFrame] = []
 
     baseline_rows: list[dict] = []
     add(baseline_rows, future, naive, "Seasonal naive (lag 7)", "baseline")
@@ -122,6 +166,7 @@ def main() -> None:
     for name, prediction in (("Seasonal naive (lag 7)", naive), ("LightGBM", base),
                              ("Final: LightGBM + EWMA + lag7", final)):
         monthly_rows.extend(monthly_stats(future, prediction, name, "baseline"))
+        daily_rows.append(daily_rolling_stats(future, prediction, name, "baseline"))
     estimators = {
         "Ridge (linear)": Ridge(alpha=100),
         "kNN (k=15)": make_pipeline(StandardScaler(), KNeighborsRegressor(n_neighbors=15)),
@@ -137,12 +182,14 @@ def main() -> None:
         prediction = np.maximum(0, estimator.predict(x_future))
         add(baseline_rows, future, prediction, name, "baseline")
         monthly_rows.extend(monthly_stats(future, prediction, name, "baseline"))
+        daily_rows.append(daily_rolling_stats(future, prediction, name, "baseline"))
         if name in {"Random forest", "Extra trees", "Hist gradient boosting"}:
             adjusted = simple_corrected(future, prediction, "ewma", .02)
             combined = .75 * adjusted + .25 * naive
             combined_name = name + " + EWMA + lag7"
             add(baseline_rows, future, combined, combined_name, "baseline")
             monthly_rows.extend(monthly_stats(future, combined, combined_name, "baseline"))
+            daily_rows.append(daily_rolling_stats(future, combined, combined_name, "baseline"))
     baseline_table = pd.DataFrame(baseline_rows)
 
     ablation_rows: list[dict] = []
@@ -153,6 +200,7 @@ def main() -> None:
     }.items():
         add(ablation_rows, future, prediction, name, "ablation")
         monthly_rows.extend(monthly_stats(future, prediction, name, "ablation"))
+        daily_rows.append(daily_rolling_stats(future, prediction, name, "ablation"))
     ablation_table = pd.DataFrame(ablation_rows)
 
     cutoff_rows: list[dict] = []
@@ -162,6 +210,7 @@ def main() -> None:
         model = fit_lgb(frame[frame.date < stop].copy(), **params)
         prediction = predict_lgb(model, future)
         monthly_rows.extend(monthly_stats(future, prediction, until, "cutoff"))
+        daily_rows.append(daily_rolling_stats(future, prediction, until, "cutoff"))
         for period, (start, end) in PERIODS.items():
             mask = ((future.date >= start) & (future.date < end)).to_numpy()
             cutoff_rows.append({"train_until": until, "period": period,
@@ -183,17 +232,18 @@ def main() -> None:
     sensitivity.to_csv(TABLES / "tlc_green_course_hyperparameters.csv", index=False)
     monthly_table = pd.DataFrame(monthly_rows)
     monthly_table.to_csv(TABLES / "tlc_green_course_monthly_std.csv", index=False)
-    plot_monthly(monthly_table, "baseline", ["Final: LightGBM + EWMA + lag7", "LightGBM",
+    daily_table = pd.concat(daily_rows, ignore_index=True)
+    plot_rolling(daily_table, "baseline", ["Final: LightGBM + EWMA + lag7", "LightGBM",
         "Hist gradient boosting + EWMA + lag7", "Random forest + EWMA + lag7",
         "SVR (RBF)", "Seasonal naive (lag 7)"],
-        "Method comparison across months", "tlc_green_course_baselines.png")
-    plot_monthly(monthly_table, "ablation", ["LightGBM", "LightGBM + EWMA",
-        "LightGBM + lag7", "Final: EWMA + lag7"],
-        "Frozen architecture ablation", "tlc_green_course_ablation.png")
-    plot_monthly(monthly_table, "cutoff", ["2023-12", "2024-06", "2024-12"],
-        "Fixed LightGBM settings; different training cutoffs",
+        "Method comparison · 7-day rolling error", "tlc_green_course_baselines.png")
+    plot_rolling(daily_table, "ablation", ["Final: EWMA + lag7", "LightGBM + EWMA",
+        "LightGBM", "LightGBM + lag7"],
+        "Frozen architecture ablation · 7-day rolling error", "tlc_green_course_ablation.png")
+    plot_rolling(daily_table, "cutoff", ["2024-12", "2024-06", "2023-12"],
+        "Training cutoff · 7-day rolling error",
         "tlc_green_course_train_cutoff.png")
-    print("Saved 5 tables and 3 two-panel figures")
+    print("Saved 5 tables and 9 standalone figures")
     print(baseline_table[baseline_table.period == "2025"].sort_values("rmsle").to_string(index=False))
 
 

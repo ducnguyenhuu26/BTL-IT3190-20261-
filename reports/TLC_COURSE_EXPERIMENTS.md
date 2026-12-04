@@ -6,7 +6,7 @@ Nhãn là số chuyến Green Taxi đã hoàn thành theo ngày và 12 NYC taxi 
 
 Ridge/linear regression, kNN, random forest và SVM tương ứng các họ phương pháp nêu trong [đề cương IT3190 của SoICT](https://users.soict.hust.edu.vn/khoattq/ml-dm-course/IT3190/Intro.pdf). CART là cây hồi quy phù hợp nhãn đếm; ID3/C4.5 là thuật toán phân lớp nên không ép vào nhãn liên tục bằng cách chia lớp tùy tiện. Gradient boosting, Extra Trees và LightGBM là đối chứng ensemble bổ sung. Các cấu hình baseline được giữ cố định trong script, không chọn theo 2025–2026. Mọi so sánh sau khi đã nhìn kết quả các năm này là phân tích hồi cứu, không phải test mù mới.
 
-Trong các hình, mỗi đường là một phương pháp, hai khung lần lượt là năm 2025 và 2026 đến tháng 9. Điểm là **trung bình RMSLE của 12 zone trong tháng**; vùng mờ là **±1 độ lệch chuẩn giữa 12 zone**, không phải khoảng tin cậy hay sai số của mô hình. Bảng dùng RMSLE gộp trên toàn bộ zone-ngày của kỳ, nên không lấy trực tiếp giá trị trên hình để thay điểm trong bảng.
+Mỗi kịch bản có ba hình độc lập cho H1/2025, H2/2025 và 01–09/2026; mỗi hình có trục và chú giải riêng. Mỗi điểm theo ngày là **trung bình RMSLE trượt 7 ngày của 12 zone**; vùng mờ là **±1 độ lệch chuẩn giữa 12 zone**, không phải khoảng tin cậy hay sai số của mô hình. Trục dọc dùng thang log, với giới hạn riêng cho từng hình để thấy dao động. Bảng dùng RMSLE gộp trên toàn bộ zone-ngày của kỳ, nên không lấy trực tiếp giá trị trên hình để thay điểm trong bảng. [CSV theo tháng](tables/tlc_green_course_monthly_std.csv) là bản tổng hợp bổ sung, không phải các điểm vẽ của đường theo ngày.
 
 ## Kịch bản 1 — Nhiều họ mô hình trên cùng tập dữ liệu
 
@@ -30,7 +30,11 @@ Ridge, kNN và SVR dùng zone one-hot; kNN/SVR chuẩn hóa đặc trưng bằng
 
 Mô hình đã khóa thấp nhất về RMSLE trong ba kỳ ở bảng này. Chênh RMSLE so với LightGBM đơn ở 2025 rất nhỏ (0,00024), vì vậy không nên diễn giải là thắng chắc về thống kê. Nó **không** thấp nhất về MAE 2025: SVR và LightGBM đơn nhỉnh hơn khoảng 0,018 và 0,002 chuyến/zone-ngày. Đến 01–08/2026, hiệu chỉnh online giúp giảm RMSLE so với LightGBM đơn từ 0,3607 xuống 0,3366. [CSV đủ RMSLE và MAE](tables/tlc_green_course_baselines.csv).
 
-![So sánh mô hình theo tháng với độ lệch chuẩn giữa zone](figures/tlc_green_course_baselines.png)
+![So sánh mô hình, H1 2025](figures/tlc_green_course_baselines_2025_h1.png)
+
+![So sánh mô hình, H2 2025](figures/tlc_green_course_baselines_2025_h2.png)
+
+![So sánh mô hình, tháng 1–9 2026](figures/tlc_green_course_baselines_2026_jan_sep.png)
 
 ## Kịch bản 2 — Ablation và kiểm soát độ phức tạp
 
@@ -45,7 +49,11 @@ Giữ nguyên trọng số LightGBM đã khóa, chỉ bật/tắt EWMA và nhán
 
 EWMA đơn có RMSLE tốt hơn model đã khóa trên cả ba kỳ; blend giúp MAE 01–08/2026 nhưng làm RMSLE cao hơn EWMA đơn. Đây là đánh đổi thật, không được trình bày rằng mọi thành phần đều cải thiện mọi metric. Cấu hình blend 0,75 được chọn trên Q2/2024 trước các kỳ đánh giá này. [CSV ablation](tables/tlc_green_course_ablation.csv).
 
-![Ablation theo tháng với độ lệch chuẩn giữa zone](figures/tlc_green_course_ablation.png)
+![Ablation, H1 2025](figures/tlc_green_course_ablation_2025_h1.png)
+
+![Ablation, H2 2025](figures/tlc_green_course_ablation_2025_h2.png)
+
+![Ablation, tháng 1–9 2026](figures/tlc_green_course_ablation_2026_jan_sep.png)
 
 Độ phức tạp cây được chọn bằng Q1/2024, sau khi fit 2023. Bảng nhỏ dưới đây là bốn điểm đại diện trong grid 18 cấu hình, không phải bốn lượt fit thêm trên test:
 
@@ -70,7 +78,11 @@ Giữ đúng LightGBM 300 cây/15 lá/min 15, chỉ đổi mốc kết thúc d�
 
 Thêm dữ liệu gần kỳ dự báo giúp rõ rệt hơn việc đổi tiểu cấu hình. 2026 vẫn khó hơn 2025, kể cả khi dùng mốc train mới nhất. Không gọi các đỉnh lỗi theo tháng là biến cố được xác minh. [CSV mốc train](tables/tlc_green_course_train_cutoff.csv); [CSV điểm theo tháng và std](tables/tlc_green_course_monthly_std.csv).
 
-![Mốc train theo tháng với độ lệch chuẩn giữa zone](figures/tlc_green_course_train_cutoff.png)
+![Mốc train, H1 2025](figures/tlc_green_course_train_cutoff_2025_h1.png)
+
+![Mốc train, H2 2025](figures/tlc_green_course_train_cutoff_2025_h2.png)
+
+![Mốc train, tháng 1–9 2026](figures/tlc_green_course_train_cutoff_2026_jan_sep.png)
 
 ## Giới hạn khi thuyết trình
 

@@ -8,7 +8,7 @@ Dự báo **số chuyến Green Taxi đón khách ngày kế tiếp** cho từng
 
 Model đã khóa là **LightGBM** (300 cây, tối đa 15 lá, ít nhất 15 mẫu/lá), fit trên 2023–2024. Đầu vào gồm zone, lịch, số chuyến trễ 1/7/28 ngày và trung bình trượt 7/28 ngày chỉ dùng quá khứ. Phần dư `log1p(actual) - LightGBM` được hiệu chỉnh riêng theo zone bằng **EWMA α = 0,02** sau khi toàn bộ zone của ngày đã được dự báo. Dự báo cuối trên thang `log1p` trộn **75% LightGBM đã hiệu chỉnh + 25% lag 7**, rồi đổi về số chuyến.
 
-Cấu hình và hash nằm trong [model lock](configs/tlc_green_final_model_lock.json); file model nằm local tại `results/tlc_final_model/lightgbm_2023_2024.txt` và không đưa vào Git. RMSLE/MAE hồi cứu: 2025 **0,240207/12,238053**, 01–08/2026 **0,336646/12,066503**, 09/2026 **0,294950/12,327613**. Quy tắc chọn và giới hạn diễn giải nằm ở [báo cáo kiến trúc](reports/TLC_ARCHITECTURE_SELECTION.md); [ba kịch bản thực nghiệm](reports/TLC_COURSE_EXPERIMENTS.md) có baseline IT3190, ablation, mốc train, 5 bảng và 3 biểu đồ với độ lệch chuẩn giữa zone.
+Cấu hình và hash nằm trong [model lock](configs/tlc_green_final_model_lock.json); file model nằm local tại `results/tlc_final_model/lightgbm_2023_2024.txt` và không đưa vào Git. RMSLE/MAE hồi cứu: 2025 **0,240207/12,238053**, 01–08/2026 **0,336646/12,066503**, 09/2026 **0,294950/12,327613**. Quy tắc chọn và giới hạn diễn giải nằm ở [báo cáo kiến trúc](reports/TLC_ARCHITECTURE_SELECTION.md); [ba kịch bản thực nghiệm](reports/TLC_COURSE_EXPERIMENTS.md) có baseline IT3190, ablation, mốc train, 5 bảng và 9 biểu đồ độc lập với độ lệch chuẩn giữa zone.
 
 ## 3. Cách chạy
 

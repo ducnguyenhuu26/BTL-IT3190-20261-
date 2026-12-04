@@ -2,7 +2,7 @@
 
 ## 1. Bài toán
 
-Dự báo **số chuyến Green Taxi đón khách ngày kế tiếp** cho từng khu vực trong 12 NYC taxi zone được chọn từ dữ liệu năm 2023. Nhãn là số chuyến đã hoàn thành và được ghi nhận, không bao gồm nhu cầu chưa được phục vụ. Dữ liệu lấy từ [NYC TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page): crawler tìm link Parquet theo tháng, lưu file gốc và SHA-256, làm sạch timestamp/zone, xây panel ngày–zone và SQLite. Dữ liệu công khai được phát hành theo tháng có độ trễ; mô phỏng dự báo cập nhật hằng ngày giả định đơn vị vận hành có log chuyến nội bộ.
+Dự báo **số lượt Green Taxi đón khách sẽ phát sinh trong ngày kế tiếp** cho từng khu vực trong 12 NYC taxi zone được chọn từ dữ liệu năm 2023. Sau ngày cần dự báo, nhãn được tính bằng số lượt pickup trong các bản ghi chuyến TLC hợp lệ; dữ liệu này không bao gồm nhu cầu chưa được phục vụ. Dữ liệu lấy từ [NYC TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page): crawler tìm link Parquet theo tháng, lưu file gốc và SHA-256, làm sạch timestamp/zone, xây panel ngày–zone và SQLite. Dữ liệu công khai được phát hành theo tháng có độ trễ; mô phỏng dự báo cập nhật hằng ngày giả định đơn vị vận hành có log chuyến nội bộ.
 
 ## 2. Kiến trúc
 

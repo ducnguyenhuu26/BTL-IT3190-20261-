@@ -2,7 +2,7 @@
 
 ## Bài toán
 
-Dự báo **số chuyến Green Taxi đón khách ngày kế tiếp tại từng khu vực của NYC**. Nhãn là chuyến đã hoàn thành và được ghi nhận trong dữ liệu TLC. Đây là đại lượng phản ánh hoạt động dịch vụ thực tế, không phải số yêu cầu đi xe chưa được phục vụ.
+Dự báo **số lượt Green Taxi đón khách sẽ phát sinh trong ngày kế tiếp tại từng khu vực của NYC**. Sau ngày cần dự báo, nhãn được tính từ các lượt pickup trong bản ghi chuyến TLC hợp lệ. Đại lượng này phản ánh hoạt động dịch vụ được ghi nhận, không phải số yêu cầu đi xe chưa được phục vụ.
 
 Phần dữ liệu là một sản phẩm chính của dự án: crawler lấy nguồn từ website TLC, lưu dấu vết thu thập, làm sạch chuyến, xây cơ sở dữ liệu SQLite và tạo bảng ngày–khu vực cho khai phá dữ liệu và dự báo.
 

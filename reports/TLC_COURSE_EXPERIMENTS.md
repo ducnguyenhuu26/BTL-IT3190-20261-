@@ -86,4 +86,4 @@ Thêm dữ liệu gần kỳ dự báo giúp rõ rệt hơn việc đổi tiểu
 
 ## Giới hạn khi thuyết trình
 
-Ba kịch bản dùng dữ liệu Green Taxi NYC ở 12 zone và nhãn chuyến đã hoàn thành, không suy ra nhu cầu chưa được phục vụ. TLC phát hành file theo tháng có độ trễ; hiệu chỉnh online hằng ngày chỉ khả thi với log chuyến nội bộ. Đã xem kết quả 2025–2026 trước khi thiết kế các thí nghiệm mở rộng, nên lợi thế được báo cáo là bằng chứng hồi cứu, chưa phải bảo đảm trên thời gian tương lai. [Báo cáo chọn kiến trúc](TLC_ARCHITECTURE_SELECTION.md) giải thích quy tắc chọn theo 2024 và hash model đã khóa.
+Ba kịch bản dự báo số lượt pickup Green Taxi sẽ phát sinh tại 12 zone NYC. Nhãn chỉ được tính sau ngày dự báo từ các bản ghi chuyến hợp lệ, nên không suy ra nhu cầu chưa được phục vụ. TLC phát hành file theo tháng có độ trễ; hiệu chỉnh online hằng ngày chỉ khả thi với log chuyến nội bộ. Đã xem kết quả 2025–2026 trước khi thiết kế các thí nghiệm mở rộng, nên lợi thế được báo cáo là bằng chứng hồi cứu, chưa phải bảo đảm trên thời gian tương lai. [Báo cáo chọn kiến trúc](TLC_ARCHITECTURE_SELECTION.md) giải thích quy tắc chọn theo 2024 và hash model đã khóa.

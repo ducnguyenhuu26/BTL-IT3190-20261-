@@ -8,6 +8,18 @@ Ridge/linear regression, kNN, random forest và SVM tương ứng các họ phư
 
 Mỗi kịch bản có ba hình độc lập cho H1/2025, H2/2025 và 01–09/2026; mỗi hình có trục và chú giải riêng. Mỗi điểm theo ngày là **trung bình RMSLE trượt 7 ngày của 12 zone**; vùng mờ là **±1 độ lệch chuẩn giữa 12 zone**, không phải khoảng tin cậy hay sai số của mô hình. Trục dọc dùng thang log, với giới hạn riêng cho từng hình để thấy dao động. Bảng dùng RMSLE gộp trên toàn bộ zone-ngày của kỳ, nên không lấy trực tiếp giá trị trên hình để thay điểm trong bảng. [CSV theo tháng](tables/tlc_green_course_monthly_std.csv) là bản tổng hợp bổ sung, không phải các điểm vẽ của đường theo ngày.
 
+### EWMA là gì?
+
+**EWMA** (*Exponentially Weighted Moving Average*) là trung bình trượt có trọng số giảm dần theo tuổi dữ liệu: sai số mới ảnh hưởng nhiều hơn, sai số cũ mờ dần. Với residual (r_{g,t}=log(1+y_{g,t})-f_{g,t}), mức hiệu chỉnh mỗi zone được cập nhật:
+
+\[
+b_{g,t+1}=(1-\alpha)b_{g,t}+\alpha r_{g,t}.
+\]
+
+Trong cấu hình này \(\alpha=0{,}02\), nên \(b_{g,t+1}=0{,}98b_{g,t}+0{,}02r_{g,t}\): 98% mức sửa trước đó được giữ lại, 2% là ảnh hưởng sai số mới. Nếu mô hình thường dự báo thấp ở một zone, residual dương sẽ từ từ nâng dự báo các ngày sau ở zone đó. Đây là **bước hiệu chỉnh sau LightGBM**, không phải cây thứ 301 và không phải thuật ngữ giả định người nghe đã biết.
+
+![Sơ đồ kiến trúc mô hình dự báo Green Taxi](figures/tlc_green_architecture.png)
+
 ## Kịch bản 1 — Nhiều họ mô hình trên cùng tập dữ liệu
 
 Ridge, kNN và SVR dùng zone one-hot; kNN/SVR chuẩn hóa đặc trưng bằng thống kê train. Các mô hình cây dùng cùng bộ đặc trưng, không có nhãn cùng ngày. Với Random Forest, Extra Trees và HistGradientBoosting, bảng thêm biến thể dùng đúng EWMA α=0,02 và blend 0,75/0,25 như LightGBM để kiểm tra liệu phần hậu xử lý cũng giúp các họ cây khác. Mô hình cuối cập nhật trạng thái sau khi dự báo đủ 12 zone của từng ngày.
